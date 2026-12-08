@@ -1,0 +1,6 @@
+{
+  "name": "Weihnachtsbasar 9c · SGG Niederaltaich",
+  "description": "Weihnachtsbasar am 23.12. am St.-Gotthard-Gymnasium Niederaltaich: Frischer Kaiserschmarrn der Klasse 9c und 3D-Gedrucktes von Bastian & Constantin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

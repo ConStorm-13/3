@@ -1,0 +1,345 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.size() >= 5
+        && request.auth.token.email.size() <= 160;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function normalizedEmailId() {
+      return request.auth.token.email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified()
+        && request.auth.token.email.lower() == 'eidconstantin12@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (
+          isVerified()
+          && (
+            exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+            || exists(/databases/$(database)/documents/admins/$(normalizedEmailId()))
+          )
+        );
+    }
+
+    // Validation blueprint for PrintItem (/prints/{printId})
+    function isValidPrintItem(data) {
+      return data.keys().hasAll([
+          'name',
+          'category',
+          'description',
+          'priceCents',
+          'stockCount',
+          'colors',
+          'printTimeLabel',
+          'makerName',
+          'imageUrl',
+          'isPublic',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'category',
+          'description',
+          'priceCents',
+          'stockCount',
+          'colors',
+          'printTimeLabel',
+          'makerName',
+          'imageUrl',
+          'isPublic',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.category is string
+        && (data.category == 'deko' || data.category == 'alltag')
+        && data.description is string
+        && data.description.size() >= 5
+        && data.description.size() <= 400
+        && data.priceCents is int
+        && data.priceCents >= 50
+        && data.priceCents <= 20000
+        && data.stockCount is int
+        && data.stockCount >= 0
+        && data.stockCount <= 999
+        && data.colors is list
+        && data.colors.size() >= 1
+        && data.colors.size() <= 8
+        && data.colors[0] is string
+        && data.colors[0].size() >= 1
+        && data.colors[0].size() <= 40
+        && data.printTimeLabel is string
+        && data.printTimeLabel.size() >= 2
+        && data.printTimeLabel.size() <= 40
+        && data.makerName is string
+        && data.makerName.size() >= 2
+        && data.makerName.size() <= 60
+        && data.imageUrl is string
+        && data.imageUrl.size() <= 500
+        && data.imageUrl.matches('^(|https://.+|/src/assets/images/.+)$')
+        && data.isPublic is bool
+        && data.createdBy is string
+        && data.createdBy.size() >= 1
+        && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint for SiteSettings (/settings/site)
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'heroKicker',
+          'heroTitle',
+          'heroSubtitle',
+          'eventDate',
+          'eventDateLong',
+          'eventLocation',
+          'eventLocationFull',
+          'teamName',
+          'makersLabel',
+          'openingHours',
+          'paymentNote',
+          'kaiserschmarrnTitle',
+          'kaiserschmarrnDescription',
+          'kaiserschmarrnSmallPriceCents',
+          'kaiserschmarrnLargePriceCents',
+          'kaiserschmarrnToppingPriceCents',
+          'kaiserschmarrnAllergenNote',
+          'kaiserschmarrnFreshNote',
+          'printsTitle',
+          'printsDescription',
+          'infoTitle',
+          'infoDescription',
+          'isPublic',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'heroKicker',
+          'heroTitle',
+          'heroSubtitle',
+          'eventDate',
+          'eventDateLong',
+          'eventLocation',
+          'eventLocationFull',
+          'teamName',
+          'makersLabel',
+          'openingHours',
+          'paymentNote',
+          'kaiserschmarrnTitle',
+          'kaiserschmarrnDescription',
+          'kaiserschmarrnSmallPriceCents',
+          'kaiserschmarrnLargePriceCents',
+          'kaiserschmarrnToppingPriceCents',
+          'kaiserschmarrnAllergenNote',
+          'kaiserschmarrnFreshNote',
+          'printsTitle',
+          'printsDescription',
+          'infoTitle',
+          'infoDescription',
+          'isPublic',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.heroKicker is string && data.heroKicker.size() >= 2 && data.heroKicker.size() <= 120
+        && data.heroTitle is string && data.heroTitle.size() >= 2 && data.heroTitle.size() <= 140
+        && data.heroSubtitle is string && data.heroSubtitle.size() >= 5 && data.heroSubtitle.size() <= 400
+        && data.eventDate is string && data.eventDate.size() >= 2 && data.eventDate.size() <= 60
+        && data.eventDateLong is string && data.eventDateLong.size() >= 2 && data.eventDateLong.size() <= 80
+        && data.eventLocation is string && data.eventLocation.size() >= 2 && data.eventLocation.size() <= 80
+        && data.eventLocationFull is string && data.eventLocationFull.size() >= 2 && data.eventLocationFull.size() <= 120
+        && data.teamName is string && data.teamName.size() >= 2 && data.teamName.size() <= 60
+        && data.makersLabel is string && data.makersLabel.size() >= 2 && data.makersLabel.size() <= 80
+        && data.openingHours is string && data.openingHours.size() >= 2 && data.openingHours.size() <= 100
+        && data.paymentNote is string && data.paymentNote.size() >= 2 && data.paymentNote.size() <= 160
+        && data.kaiserschmarrnTitle is string && data.kaiserschmarrnTitle.size() >= 2 && data.kaiserschmarrnTitle.size() <= 100
+        && data.kaiserschmarrnDescription is string && data.kaiserschmarrnDescription.size() >= 5 && data.kaiserschmarrnDescription.size() <= 400
+        && data.kaiserschmarrnSmallPriceCents is int && data.kaiserschmarrnSmallPriceCents >= 50 && data.kaiserschmarrnSmallPriceCents <= 20000
+        && data.kaiserschmarrnLargePriceCents is int && data.kaiserschmarrnLargePriceCents >= 50 && data.kaiserschmarrnLargePriceCents <= 20000
+        && data.kaiserschmarrnToppingPriceCents is int && data.kaiserschmarrnToppingPriceCents >= 0 && data.kaiserschmarrnToppingPriceCents <= 10000
+        && data.kaiserschmarrnAllergenNote is string && data.kaiserschmarrnAllergenNote.size() >= 2 && data.kaiserschmarrnAllergenNote.size() <= 200
+        && data.kaiserschmarrnFreshNote is string && data.kaiserschmarrnFreshNote.size() >= 2 && data.kaiserschmarrnFreshNote.size() <= 200
+        && data.printsTitle is string && data.printsTitle.size() >= 2 && data.printsTitle.size() <= 100
+        && data.printsDescription is string && data.printsDescription.size() >= 5 && data.printsDescription.size() <= 400
+        && data.infoTitle is string && data.infoTitle.size() >= 2 && data.infoTitle.size() <= 100
+        && data.infoDescription is string && data.infoDescription.size() >= 5 && data.infoDescription.size() <= 400
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.updatedBy is string
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint for AdminAccount (/admins/{adminId})
+    function isValidAdminAccount(data) {
+      return data.keys().hasAll(['email', 'displayName', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'addedBy', 'createdAt'])
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 2
+        && data.displayName.size() <= 60
+        && data.addedBy is string
+        && data.addedBy == request.auth.uid
+        && data.addedBy.size() >= 1
+        && data.addedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // Publicly viewable 3D-printed items managed exclusively by verified Admins
+    match /prints/{printId} {
+      allow get: if isValidId(printId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(printId)
+        && isValidPrintItem(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerified()
+        && isValidId(printId)
+        && isValidPrintItem(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'category',
+          'description',
+          'priceCents',
+          'stockCount',
+          'colors',
+          'printTimeLabel',
+          'makerName',
+          'imageUrl',
+          'isPublic',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isVerified()
+        && isValidId(printId)
+        && isAdmin();
+    }
+
+    // Single public website settings document (/settings/site) editable only by verified Admins
+    match /settings/{settingId} {
+      allow get: if settingId == 'site' && (resource == null || existing().isPublic == true || isAdmin());
+      allow list: if false;
+
+      allow create: if isVerified()
+        && settingId == 'site'
+        && isValidSiteSettings(incoming())
+        && isAdmin();
+
+      allow update: if isVerified()
+        && settingId == 'site'
+        && isValidSiteSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroKicker',
+          'heroTitle',
+          'heroSubtitle',
+          'eventDate',
+          'eventDateLong',
+          'eventLocation',
+          'eventLocationFull',
+          'teamName',
+          'makersLabel',
+          'openingHours',
+          'paymentNote',
+          'kaiserschmarrnTitle',
+          'kaiserschmarrnDescription',
+          'kaiserschmarrnSmallPriceCents',
+          'kaiserschmarrnLargePriceCents',
+          'kaiserschmarrnToppingPriceCents',
+          'kaiserschmarrnAllergenNote',
+          'kaiserschmarrnFreshNote',
+          'printsTitle',
+          'printsDescription',
+          'infoTitle',
+          'infoDescription',
+          'isPublic',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isVerified()
+        && settingId == 'site'
+        && isAdmin();
+    }
+
+    // PII-isolated Admin accounts list
+    match /admins/{adminId} {
+      allow get: if isVerified()
+        && isValidId(adminId)
+        && (
+          adminId == request.auth.uid
+          || adminId == normalizedEmailId()
+          || isAdmin()
+        );
+
+      allow list: if isVerified() && isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(adminId)
+        && isValidAdminAccount(incoming())
+        && adminId == incoming().email.lower().replace('[^a-z0-9]', '_')
+        && isAdmin();
+
+      allow update: if false;
+
+      allow delete: if isVerified()
+        && isValidId(adminId)
+        && isAdmin();
+    }
+  }
+}

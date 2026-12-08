@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "PrintItem": {
+      "title": "3D-Druck Artikel",
+      "description": "Öffentlicher Katalog-Eintrag für ein 3D-gedrucktes Stück von Bastian & Constantin am Stand der Klasse 9c.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Produktname des 3D-Druck-Stücks."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["deko", "alltag"],
+          "description": "Kategorie des Artikels (Weihnachtsdeko oder Alltag & Geschenk)."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400,
+          "description": "Kurze Beschreibung des 3D-Druck-Stücks."
+        },
+        "priceCents": {
+          "type": "number",
+          "description": "Verkaufspreis in Euro-Cent (50 bis 20000)."
+        },
+        "stockCount": {
+          "type": "number",
+          "description": "Verbleibende verfügbare Stückzahl am Stand (0 bis 999)."
+        },
+        "colors": {
+          "type": "array",
+          "description": "Verfügbare Filamentfarben (1 bis 8 Einträge)."
+        },
+        "printTimeLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Angabe zur Druckzeit (z. B. 2 Std. Druckzeit)."
+        },
+        "makerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Name der Druckenden (z. B. Bastian & Constantin)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https://.+|/src/assets/images/.+)$",
+          "description": "Optionales Vorschaubild (https-URL oder integriertes Studio-Foto)."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Kennzeichnet veröffentlichte Katalog-Einträge für Besucher."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID des erstellenden Admins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Serverseitiger Erstellungszeitpunkt."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Serverseitiger Aktualisierungszeitpunkt."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "description",
+        "priceCents",
+        "stockCount",
+        "colors",
+        "printTimeLabel",
+        "makerName",
+        "imageUrl",
+        "isPublic",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "Website-Inhalte & Preise",
+      "description": "Bearbeitbare Texte, Basar-Daten und Kaiserschmarrn-Preise für die gesamte Website.",
+      "type": "object",
+      "properties": {
+        "heroKicker": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "heroTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "heroSubtitle": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "eventDate": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "eventDateLong": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "eventLocation": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "eventLocationFull": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "teamName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "makersLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "openingHours": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "paymentNote": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "kaiserschmarrnTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "kaiserschmarrnDescription": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "kaiserschmarrnSmallPriceCents": { "type": "number" },
+        "kaiserschmarrnLargePriceCents": { "type": "number" },
+        "kaiserschmarrnToppingPriceCents": { "type": "number" },
+        "kaiserschmarrnAllergenNote": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "kaiserschmarrnFreshNote": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "printsTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "printsDescription": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "infoTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "infoDescription": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "isPublic": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "heroKicker",
+        "heroTitle",
+        "heroSubtitle",
+        "eventDate",
+        "eventDateLong",
+        "eventLocation",
+        "eventLocationFull",
+        "teamName",
+        "makersLabel",
+        "openingHours",
+        "paymentNote",
+        "kaiserschmarrnTitle",
+        "kaiserschmarrnDescription",
+        "kaiserschmarrnSmallPriceCents",
+        "kaiserschmarrnLargePriceCents",
+        "kaiserschmarrnToppingPriceCents",
+        "kaiserschmarrnAllergenNote",
+        "kaiserschmarrnFreshNote",
+        "printsTitle",
+        "printsDescription",
+        "infoTitle",
+        "infoDescription",
+        "isPublic",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminAccount": {
+      "title": "Admin-Account",
+      "description": "Autorisierte Admin-E-Mail für die Verwaltung der Website.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Verifizierte Google-E-Mail-Adresse des Admins."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Anzeigename (z. B. Bastian oder Constantin)."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID des Admins, der diesen Eintrag angelegt hat."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Serverseitiger Erstellungszeitpunkt."
+        }
+      },
+      "required": ["email", "displayName", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/prints/{printId}": {
+      "schema": { "$ref": "#/entities/PrintItem" },
+      "description": "Öffentlich lesbare 3D-Druck-Stücke inklusive Bestand und Preis, nur von verifizierten Admins schreibbar."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Öffentlich lesbare Website-Einstellungen (/settings/site), nur von verifizierten Admins schreibbar."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Geschützte Liste autorisierter Admin-Accounts (PII-isoliert, nur für Admins les- und schreibbar)."
+    }
+  }
+}
